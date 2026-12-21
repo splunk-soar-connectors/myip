@@ -11,26 +11,11 @@
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
 
-from typing import Any
-
-from pydantic import ConfigDict, model_validator
-from soar_sdk.action_results import ActionOutput, OutputField
+from pydantic import ConfigDict
+from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionOutput
 
 
-class WhoisOutput(ActionOutput):
-    # Keep undocumented vendor fields available to existing playbooks.
-    model_config = ConfigDict(extra="allow", coerce_numbers_to_str=True)
-
-    @model_validator(mode="before")
-    @classmethod
-    def require_object(cls, value: Any) -> dict[str, Any]:
-        # The SDK's optional-field validator expects an object.
-        if not isinstance(value, dict):
-            raise ValueError("Expected a WHOIS JSON object.")
-        return value
-
-
-class Location(WhoisOutput):
+class Location(PermissiveActionOutput):
     country_id: str | None = OutputField(alias="countryID", example_values=["USA"])
     country_icon: str | None = OutputField(
         alias="countryIcon", cef_types=["url"], example_values=["https://myip.ms/images/devices/16/flags/USA.png"]
@@ -38,7 +23,7 @@ class Location(WhoisOutput):
     country_name: str | None = OutputField(alias="countryName", example_values=["United States"])
 
 
-class NameServer(WhoisOutput):
+class NameServer(PermissiveActionOutput):
     country_id: str | None = OutputField(alias="countryID", example_values=["USA"])
     country_icon: str | None = OutputField(
         alias="countryIcon", cef_types=["url"], example_values=["https://myip.ms/images/devices/16/flags/USA.png"]
@@ -50,14 +35,14 @@ class NameServer(WhoisOutput):
     top_sites: str | None = OutputField(alias="topSites", example_values=["229"])
 
 
-class IPChange(WhoisOutput):
+class IPChange(PermissiveActionOutput):
     date_when_found_that_website_changed_ip: str | None = OutputField(example_values=["27 Dec 2017"])
     date_when_website_was_using_ip: str | None = OutputField(example_values=["27 Dec 2017"])
     host: str | None = OutputField(cef_types=["ip", "ipv6"], example_values=["lga25s62-in-f14.1e100.net"])
     ip_address: str | None = OutputField(cef_types=["ip", "ipv6"], example_values=["172.217.12.174"])
 
 
-class IPOwner(WhoisOutput):
+class IPOwner(PermissiveActionOutput):
     address: str | None = OutputField(example_values=["1600 Amphitheatre Parkway, Mountain View, CA, 94043, US"])
     cidr: str | None = OutputField(example_values=["8.8.8.0/24"])
     country_id: str | None = OutputField(alias="countryID", example_values=["USA"])
@@ -99,7 +84,7 @@ class ParentOwner(IPOwner):
     website: str | None = OutputField(example_values=["www.level3.com"])
 
 
-class Popularity(WhoisOutput):
+class Popularity(PermissiveActionOutput):
     image: str | None = OutputField(cef_types=["url"], example_values=["https://myip.ms/images/popularity/rating10.png"])
     rank: str | None = OutputField(example_values=["1"])
     rank_website: str | None = OutputField(alias="rankWebsite", example_values=["google.com"])
@@ -107,7 +92,7 @@ class Popularity(WhoisOutput):
     visitors: str | None = OutputField(example_values=["655000000"])
 
 
-class TopHost(WhoisOutput):
+class TopHost(PermissiveActionOutput):
     country_id: str | None = OutputField(alias="countryID")
     country_name: str | None = OutputField(alias="countryName")
     ip_address: str | None = None
@@ -118,39 +103,42 @@ class TopHost(WhoisOutput):
     top_host_name: str | None = OutputField(alias="topHostName", cef_types=["host name"], example_values=["1e100.net"])
 
 
-class Browser(WhoisOutput):
+class Browser(PermissiveActionOutput):
     browser: str | None = OutputField(example_values=["Firefox 10"])
     browser_icon: str | None = OutputField(alias="browserIcon", cef_types=["url"], example_values=["https://myip.ms/images/browsers/0/6.png"])
 
 
-class DNSOnIP(WhoisOutput):
+class DNSOnIP(PermissiveActionOutput):
     nameserver: str | None = OutputField(cef_types=["ip", "ipv6"], example_values=["google-public-dns-a.google.com"])
     sites: str | None = OutputField(example_values=["50"])
     top_sites: str | None = OutputField(alias="topSites", example_values=["3"])
 
 
-class IPBlacklist(WhoisOutput):
+class IPBlacklist(PermissiveActionOutput):
     blacklist: str | None = OutputField(example_values=["yes"])
     latest_site_visit_date: str | None = OutputField(example_values=["29 Oct 2016"])
     latest_thread: str | None = OutputField(example_values=["Fake Google Bot"])
 
 
-class OSOnIP(WhoisOutput):
+class OSOnIP(PermissiveActionOutput):
     os: str | None = OutputField(example_values=["GNU/Linux x64"])
     os_icon: str | None = OutputField(alias="osIcon", cef_types=["url"], example_values=["https://myip.ms/images/os/0/5.png"])
 
 
-class Statistics(WhoisOutput):
+class Statistics(PermissiveActionOutput):
+    # Accept either vendor representation while publishing the legacy field types.
+    model_config = ConfigDict(coerce_numbers_to_str=True)
+
     total_browsers_on_ip: int | None = OutputField(example_values=[11])
     total_dns_on_ip: int | None = OutputField(example_values=[14])
-    total_not_working_websites_on_ip: int | None = OutputField(example_values=[98])
+    total_not_working_websites_on_ip: str | None = OutputField(example_values=["98"])
     total_os_on_ip: int | None = OutputField(example_values=[8])
     total_useragents_on_ip: int | None = OutputField(example_values=[11])
-    total_websites_on_ip_before: int | None = OutputField(example_values=[635])
-    total_websites_on_ip_now: int | None = OutputField(example_values=[343])
+    total_websites_on_ip_before: str | None = OutputField(example_values=["635"])
+    total_websites_on_ip_now: str | None = OutputField(example_values=["343"])
 
 
-class UserAgent(WhoisOutput):
+class UserAgent(PermissiveActionOutput):
     browser: str | None = OutputField(example_values=["Firefox 48"])
     browser_icon: str | None = OutputField(alias="browserIcon", cef_types=["url"], example_values=["https://myip.ms/images/browsers/6/2669.png"])
     latest_site_visit_date: str | None = OutputField(example_values=["10 Dec 2017"])
@@ -159,7 +147,7 @@ class UserAgent(WhoisOutput):
     useragent: str | None = OutputField(example_values=["Mozilla/5.0 (Windows NT 10.0; WOW64; rv:48.0) Gecko/20100101 Firefox/48.0"])
 
 
-class InactiveWebsite(WhoisOutput):
+class InactiveWebsite(PermissiveActionOutput):
     date_when_website_was_using_ip: str | None = OutputField(example_values=["10 Jun 2017"])
     image: str | None = OutputField(cef_types=["url"], example_values=["https://myip.ms/images/popularity/rating4.png"])
     rank: str | None = OutputField(example_values=["228287"])
@@ -168,7 +156,7 @@ class InactiveWebsite(WhoisOutput):
     website: str | None = OutputField(example_values=["qqwuhan.com"])
 
 
-class PreviousWebsite(WhoisOutput):
+class PreviousWebsite(PermissiveActionOutput):
     date_when_found_that_website_changed_ip: str | None = OutputField(example_values=["10 Mar 2013"])
     date_when_website_was_using_ip: str | None = OutputField(example_values=["13 Feb 2013"])
     image: str | None = OutputField(cef_types=["url"], example_values=["https://myip.ms/images/popularity/rating1.png"])
@@ -178,7 +166,7 @@ class PreviousWebsite(WhoisOutput):
     website: str | None = OutputField(example_values=["test.com"])
 
 
-class CurrentWebsite(WhoisOutput):
+class CurrentWebsite(PermissiveActionOutput):
     image: str | None = OutputField(cef_types=["url"], example_values=["https://myip.ms/images/popularity/rating5.png"])
     rank: str | None = OutputField(example_values=["57227"])
     text: str | None = OutputField(example_values=["9,130 visitors per day"])
@@ -186,21 +174,21 @@ class CurrentWebsite(WhoisOutput):
     website: str | None = OutputField(example_values=["www.myp2pch.net"])
 
 
-class DomainOwners(WhoisOutput):
+class DomainOwners(PermissiveActionOutput):
     owner: DomainOwner | None = None
 
 
-class IPOwners(WhoisOutput):
+class IPOwners(PermissiveActionOutput):
     owner: IPOwner | None = None
     parent_owner: ParentOwner | None = None
 
 
-class ReverseDNS(WhoisOutput):
+class ReverseDNS(PermissiveActionOutput):
     host: str | None = OutputField(example_values=["iad23s61-in-f4.1e100.net"])
     top_host: TopHost | None = OutputField(alias="topHost")
 
 
-class WhoisDomainOutput(WhoisOutput):
+class WhoisDomainOutput(PermissiveActionOutput):
     dns: list[NameServer | None] | None = None
     ip_change_history: list[IPChange | None] | None = None
     location: Location | None = None
@@ -215,7 +203,7 @@ class WhoisDomainOutput(WhoisOutput):
     website: str | None = OutputField(example_values=["google.com"])
 
 
-class WhoisIPOutput(WhoisOutput):
+class WhoisIPOutput(PermissiveActionOutput):
     browsers_on_ip: list[Browser | None] | None = None
     dns_on_ip: list[DNSOnIP | None] | None = None
     ip_blacklist: IPBlacklist | None = None

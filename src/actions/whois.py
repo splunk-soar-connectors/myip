@@ -16,9 +16,7 @@ import re
 from ipaddress import ip_address
 from urllib.parse import urlsplit
 
-from pydantic import ValidationError
 from soar_sdk.abstract import SOARClient
-from soar_sdk.action_results import ActionResult
 from soar_sdk.exceptions import ActionFailure
 from soar_sdk.params import Param, Params
 
@@ -37,60 +35,52 @@ class WhoisIPParams(Params):
     ip: str = Param(description="IP to query", primary=True, cef_types=["ip", "ipv6"])
 
 
-def _lookup_failure(params: Params, message: str, output: WhoisDomainOutput | WhoisIPOutput | None = None) -> ActionResult:
-    # SDK exceptions omit the original parameters and summary from failed lookups.
-    result = ActionResult(status=False, message=message, param=params.model_dump())
-    result.set_summary(LookupSummary(found=False).model_dump())
-    if output is not None:
-        result.add_data(output.model_dump(by_alias=True))
-    return result
-
-
-def _complete_lookup[Summary: LookupSummary](
-    params: Params,
+def _set_lookup_summary[Summary: LookupSummary](
     output: WhoisDomainOutput | WhoisIPOutput,
     soar: SOARClient[Summary],
     summary_type: type[Summary],
-) -> WhoisDomainOutput | WhoisIPOutput | ActionResult:
-    status = (output.status or "").strip().lower()
-    error = (output.error_desc or "").strip()
+) -> None:
+    data = output.model_dump()
+    raw_status = data.get("status")
+    raw_error = data.get("error_desc")
+    status = raw_status.strip().lower() if isinstance(raw_status, str) else ""
+    error = raw_error.strip() if isinstance(raw_error, str) else ""
     if status == "error" and error.lower() != "invalid ip/website":
         message = f"Myip.ms reported {error}" if error else "Myip.ms reported a WHOIS error."
-        return _lookup_failure(params, message, output)
+        raise ActionFailure(message)
 
     found = status == "ok"
     soar.set_summary(summary_type(found=found))
     soar.set_message(f"Found: {found}")
-    return output
 
 
-def whois_domain(params: WhoisDomainParams, asset: Asset, soar: SOARClient[DomainLookupSummary]):
+def whois_domain(params: WhoisDomainParams, asset: Asset, soar: SOARClient[DomainLookupSummary]) -> WhoisDomainOutput:
     try:
         domain = (urlsplit(params.domain).hostname or "") if _URL_SCHEME.match(params.domain) else params.domain
     except ValueError:
-        return _lookup_failure(params, "Please provide a valid domain or URL.")
+        raise ActionFailure("Please provide a valid domain or URL.") from None
 
+    response = lookup(asset, domain)
     try:
-        output = WhoisDomainOutput.model_validate(lookup(asset, domain))
-    except ActionFailure as exc:
-        return _lookup_failure(params, str(exc))
-    except ValidationError:
-        return _lookup_failure(params, "Myip.ms returned an unexpected domain lookup response.")
+        output = WhoisDomainOutput.model_validate(response)
+    except TypeError:
+        raise ActionFailure("Myip.ms returned an unexpected domain lookup response.") from None
 
-    return _complete_lookup(params, output, soar, DomainLookupSummary)
+    _set_lookup_summary(output, soar, DomainLookupSummary)
+    return output
 
 
-def whois_ip(params: WhoisIPParams, asset: Asset, soar: SOARClient[LookupSummary]):
+def whois_ip(params: WhoisIPParams, asset: Asset, soar: SOARClient[LookupSummary]) -> WhoisIPOutput:
     try:
         ip_address(params.ip)
     except ValueError:
-        return _lookup_failure(params, "Please provide a valid IPV4 or IPV6 address")
+        raise ActionFailure("Please provide a valid IPV4 or IPV6 address") from None
 
+    response = lookup(asset, params.ip)
     try:
-        output = WhoisIPOutput.model_validate(lookup(asset, params.ip))
-    except ActionFailure as exc:
-        return _lookup_failure(params, str(exc))
-    except ValidationError:
-        return _lookup_failure(params, "Myip.ms returned an unexpected IP lookup response.")
+        output = WhoisIPOutput.model_validate(response)
+    except TypeError:
+        raise ActionFailure("Myip.ms returned an unexpected IP lookup response.") from None
 
-    return _complete_lookup(params, output, soar, LookupSummary)
+    _set_lookup_summary(output, soar, LookupSummary)
+    return output

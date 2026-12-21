@@ -14,7 +14,7 @@
 
 from soar_sdk.app import App
 
-from ..outputs import DomainLookupSummary, LookupSummary, WhoisDomainOutput, WhoisIPOutput
+from ..outputs import DomainLookupSummary, LookupSummary
 from .whois import whois_domain, whois_ip
 
 
@@ -25,7 +25,6 @@ def register_actions(app: App) -> App:
         action_type="investigate",
         read_only=True,
         render_as="json",
-        output_class=WhoisDomainOutput,
         summary_type=DomainLookupSummary,
     )
     app.register_action(
@@ -34,7 +33,6 @@ def register_actions(app: App) -> App:
         action_type="investigate",
         read_only=True,
         render_as="json",
-        output_class=WhoisIPOutput,
         summary_type=LookupSummary,
     )
     return app

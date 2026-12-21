@@ -191,11 +191,11 @@ action_result.data.\*.owners.parent_owner.topSites | string | | 167 |
 action_result.data.\*.owners.parent_owner.website | string | | www.level3.com |
 action_result.data.\*.statistics.total_browsers_on_ip | numeric | | 11 |
 action_result.data.\*.statistics.total_dns_on_ip | numeric | | 14 |
-action_result.data.\*.statistics.total_not_working_websites_on_ip | numeric | | 98 |
+action_result.data.\*.statistics.total_not_working_websites_on_ip | string | | 98 |
 action_result.data.\*.statistics.total_os_on_ip | numeric | | 8 |
 action_result.data.\*.statistics.total_useragents_on_ip | numeric | | 11 |
-action_result.data.\*.statistics.total_websites_on_ip_before | numeric | | 635 |
-action_result.data.\*.statistics.total_websites_on_ip_now | numeric | | 343 |
+action_result.data.\*.statistics.total_websites_on_ip_before | string | | 635 |
+action_result.data.\*.statistics.total_websites_on_ip_now | string | | 343 |
 action_result.data.\*.useragents_on_ip.\*.browser | string | | Firefox 48 |
 action_result.data.\*.useragents_on_ip.\*.browserIcon | string | `url` | https://myip.ms/images/browsers/6/2669.png |
 action_result.data.\*.useragents_on_ip.\*.latest_site_visit_date | string | | 10 Dec 2017 |
