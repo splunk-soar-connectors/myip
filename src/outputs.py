@@ -11,13 +11,23 @@
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
 
-from pydantic import ConfigDict
+from typing import Any
+
+from pydantic import ConfigDict, model_validator
 from soar_sdk.action_results import ActionOutput, OutputField
 
 
 class WhoisOutput(ActionOutput):
     # Keep undocumented vendor fields available to existing playbooks.
     model_config = ConfigDict(extra="allow", coerce_numbers_to_str=True)
+
+    @model_validator(mode="before")
+    @classmethod
+    def require_object(cls, value: Any) -> dict[str, Any]:
+        # The SDK's optional-field validator expects an object.
+        if not isinstance(value, dict):
+            raise ValueError("Expected a WHOIS JSON object.")
+        return value
 
 
 class Location(WhoisOutput):
@@ -191,8 +201,8 @@ class ReverseDNS(WhoisOutput):
 
 
 class WhoisDomainOutput(WhoisOutput):
-    dns: list[NameServer] | None = None
-    ip_change_history: list[IPChange] | None = None
+    dns: list[NameServer | None] | None = None
+    ip_change_history: list[IPChange | None] | None = None
     location: Location | None = None
     owners: DomainOwners | None = None
     popularity: Popularity | None = None
@@ -206,17 +216,17 @@ class WhoisDomainOutput(WhoisOutput):
 
 
 class WhoisIPOutput(WhoisOutput):
-    browsers_on_ip: list[Browser] | None = None
-    dns_on_ip: list[DNSOnIP] | None = None
+    browsers_on_ip: list[Browser | None] | None = None
+    dns_on_ip: list[DNSOnIP | None] | None = None
     ip_blacklist: IPBlacklist | None = None
     location: Location | None = None
-    not_working_websites_on_ip: list[InactiveWebsite] | None = None
-    os_on_ip: list[OSOnIP] | None = None
+    not_working_websites_on_ip: list[InactiveWebsite | None] | None = None
+    os_on_ip: list[OSOnIP | None] | None = None
     owners: IPOwners | None = None
     statistics: Statistics | None = None
-    useragents_on_ip: list[UserAgent] | None = None
-    websites_on_ip_before: list[PreviousWebsite] | None = None
-    websites_on_ip_now: list[CurrentWebsite] | None = None
+    useragents_on_ip: list[UserAgent | None] | None = None
+    websites_on_ip_before: list[PreviousWebsite | None] | None = None
+    websites_on_ip_now: list[CurrentWebsite | None] | None = None
     error_desc: str | None = None
     crawlerbot_use_ip: str | None = OutputField(example_values=["yes"])
     ip_address: str | None = OutputField(cef_types=["ip", "ipv6"], example_values=["8.8.8.8"])

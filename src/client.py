@@ -16,7 +16,7 @@ from datetime import UTC, datetime
 from hashlib import md5
 from logging import WARNING, getLogger
 from typing import Any
-from urllib.parse import quote, quote_plus
+from urllib.parse import quote
 
 import httpx2
 from soar_sdk.asset import AssetField, BaseAsset
@@ -31,17 +31,6 @@ class Asset(BaseAsset):
     base_url: str = AssetField(description="API Base URL", required=True, default="https://api.myip.ms")
     api_id: str = AssetField(description="API ID")
     api_key: str = AssetField(description="API Key", sensitive=True)
-
-
-def _redact(value: Any, secrets: tuple[str, ...]) -> Any:
-    if isinstance(value, str):
-        for secret in secrets:
-            value = value.replace(secret, "<redacted>")
-    elif isinstance(value, dict):
-        return {_redact(key, secrets): _redact(item, secrets) for key, item in value.items()}
-    elif isinstance(value, list):
-        return [_redact(item, secrets) for item in value]
-    return value
 
 
 def lookup(asset: Asset, query: str) -> dict[str, Any]:
@@ -74,6 +63,4 @@ def lookup(asset: Asset, query: str) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ActionFailure("Myip.ms returned a JSON response that was not an object.")
 
-    encoded_key = quote(asset.api_key, safe="")
-    secrets = tuple(dict.fromkeys((encoded_key, quote_plus(asset.api_key, safe=""), asset.api_key)))
-    return _redact(data, secrets)
+    return data
