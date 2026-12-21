@@ -1,7 +1,40 @@
+[project]
+name = "myip"
+version = "2.0.8"
+description = "This app integrates with the Myip.ms service to implement investigative actions"
+license = "Copyright (c) 2018-2026 Splunk Inc."
+requires-python = ">=3.13, !=3.14.*, <3.16"
+dependencies = ["splunk-soar-sdk==10.1.1"]
+
+[tool.soar.app]
+main_module = "src.app:app"
+
+[dependency-groups]
+dev = ["pytest>=7.4.2,<8", "pytest-cov>=7.1,<8", "pytest-xdist>=3.8,<4"]
+
+[[tool.uv.index]]
+url = "https://pypi.python.org/simple"
+
+[tool.uv]
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64' and python_version == '3.13'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64' and python_version == '3.13'",
+    "sys_platform == 'darwin' and platform_machine == 'x86_64' and python_version == '3.13'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64' and python_version == '3.13'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64' and python_version == '3.15'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64' and python_version == '3.15'",
+    "sys_platform == 'darwin' and platform_machine == 'x86_64' and python_version == '3.15'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64' and python_version == '3.15'",
+]
+required-environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64' and python_version == '3.13'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64' and python_version == '3.15'",
+]
+
 # Ruff linting
 [tool.ruff]
 line-length = 145
-target-version = "py39"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = [ # Auto-fixable rules only

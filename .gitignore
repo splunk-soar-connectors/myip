@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+.coverage*
+.pytest_cache/
+.ruff_cache/
+dist/
+*.tgz
