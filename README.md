@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.0.8 <br>
 Product Vendor: Myip.ms <br>
 Product Name: Myip.ms <br>
-Minimum Product Version: 4.9.39220
+Minimum Product Version: 7.0.0
 
 This app integrates with the Myip.ms service to implement investigative actions
 
@@ -31,13 +31,20 @@ Validate the asset configuration for connectivity
 Type: **test** <br>
 Read only: **True**
 
+Basic test for app.
+
 #### Action Parameters
 
 No parameters are required for this action
 
 #### Action Output
 
-No Output
+DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
+--------- | ---- | -------- | --------------
+action_result.status | string | | success failure |
+action_result.message | string | | |
+summary.total_objects | numeric | | 1 |
+summary.total_objects_successful | numeric | | 1 |
 
 ## action: 'whois domain'
 
@@ -56,8 +63,9 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 
 DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 --------- | ---- | -------- | --------------
-action_result.status | string | | failed success |
-action_result.parameter.domain | string | `domain` `url` | google.com http://www.mydomaindoesnotexist.com/ |
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.parameter.domain | string | `domain` `url` | |
 action_result.data.\*.dns.\*.countryID | string | | USA |
 action_result.data.\*.dns.\*.countryIcon | string | `url` | https://myip.ms/images/devices/16/flags/USA.png |
 action_result.data.\*.dns.\*.countryName | string | | USA |
@@ -65,13 +73,10 @@ action_result.data.\*.dns.\*.ip_address | string | `ip` `ipv6` | 216.239.32.10 |
 action_result.data.\*.dns.\*.nameserver | string | | ns1.google.com |
 action_result.data.\*.dns.\*.sites | string | | 709 710 |
 action_result.data.\*.dns.\*.topSites | string | | 229 |
-action_result.data.\*.error_desc | string | | Invalid IP/Website |
-action_result.data.\*.ip_address | string | `ip` `ipv6` | 172.217.13.238 |
 action_result.data.\*.ip_change_history.\*.date_when_found_that_website_changed_ip | string | | 27 Dec 2017 |
 action_result.data.\*.ip_change_history.\*.date_when_website_was_using_ip | string | | 27 Dec 2017 |
 action_result.data.\*.ip_change_history.\*.host | string | `ip` `ipv6` | lga25s62-in-f14.1e100.net |
 action_result.data.\*.ip_change_history.\*.ip_address | string | `ip` `ipv6` | 172.217.12.174 |
-action_result.data.\*.ipv6_address | string | | 2607:f8b0:4004:809::200e |
 action_result.data.\*.location.countryID | string | | USA |
 action_result.data.\*.location.countryIcon | string | `url` | https://myip.ms/images/devices/16/flags/USA.png |
 action_result.data.\*.location.countryName | string | | United States |
@@ -96,7 +101,6 @@ action_result.data.\*.popularity.rank | string | | 1 |
 action_result.data.\*.popularity.rankWebsite | string | | google.com |
 action_result.data.\*.popularity.text | string | | 655,000,000 visitors per day |
 action_result.data.\*.popularity.visitors | string | | 655000000 |
-action_result.data.\*.query | string | | google.com www.mydomaindoesnotexist.com |
 action_result.data.\*.reverse_dns.host | string | | iad23s61-in-f4.1e100.net |
 action_result.data.\*.reverse_dns.topHost.countryID | string | | |
 action_result.data.\*.reverse_dns.topHost.countryName | string | | |
@@ -104,11 +108,14 @@ action_result.data.\*.reverse_dns.topHost.ip_address | string | | |
 action_result.data.\*.reverse_dns.topHost.sites | string | | 44474 44470 |
 action_result.data.\*.reverse_dns.topHost.text | string | | 44,474 sites use XXX.1e100.net as IP Reverse DNS 44,470 sites use XXX.1e100.net as IP Reverse DNS |
 action_result.data.\*.reverse_dns.topHost.topHostName | string | `host name` | 1e100.net |
+action_result.data.\*.error_desc | string | | Invalid IP/Website |
+action_result.data.\*.ip_address | string | `ip` `ipv6` | 172.217.13.238 |
+action_result.data.\*.ipv6_address | string | | 2607:f8b0:4004:809::200e |
+action_result.data.\*.query | string | | google.com www.mydomaindoesnotexist.com |
 action_result.data.\*.status | string | | ok error |
 action_result.data.\*.website | string | | google.com |
 action_result.summary.found | boolean | | True False |
-action_result.message | string | | Found: True Found: False |
-summary.total_objects | numeric | | 2 1 |
+summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
 ## action: 'whois ip'
@@ -128,15 +135,14 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 
 DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 --------- | ---- | -------- | --------------
-action_result.status | string | | success failed |
-action_result.parameter.ip | string | `ip` `ipv6` | 8.8.8.8 |
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.parameter.ip | string | `ip` `ipv6` | |
 action_result.data.\*.browsers_on_ip.\*.browser | string | | Firefox 10 |
 action_result.data.\*.browsers_on_ip.\*.browserIcon | string | `url` | https://myip.ms/images/browsers/0/6.png |
-action_result.data.\*.crawlerbot_use_ip | string | | yes |
 action_result.data.\*.dns_on_ip.\*.nameserver | string | `ip` `ipv6` | google-public-dns-a.google.com |
 action_result.data.\*.dns_on_ip.\*.sites | string | | 50 |
 action_result.data.\*.dns_on_ip.\*.topSites | string | | 3 |
-action_result.data.\*.ip_address | string | `ip` `ipv6` | 8.8.8.8 |
 action_result.data.\*.ip_blacklist.blacklist | string | | yes |
 action_result.data.\*.ip_blacklist.latest_site_visit_date | string | | 29 Oct 2016 |
 action_result.data.\*.ip_blacklist.latest_thread | string | | Fake Google Bot |
@@ -183,7 +189,6 @@ action_result.data.\*.owners.parent_owner.screenshot | string | `url` | https://
 action_result.data.\*.owners.parent_owner.sites | string | | 5774 |
 action_result.data.\*.owners.parent_owner.topSites | string | | 167 |
 action_result.data.\*.owners.parent_owner.website | string | | www.level3.com |
-action_result.data.\*.query | string | `ip` `ipv6` | 8.8.8.8 |
 action_result.data.\*.statistics.total_browsers_on_ip | numeric | | 11 |
 action_result.data.\*.statistics.total_dns_on_ip | numeric | | 14 |
 action_result.data.\*.statistics.total_not_working_websites_on_ip | string | | 98 |
@@ -191,7 +196,6 @@ action_result.data.\*.statistics.total_os_on_ip | numeric | | 8 |
 action_result.data.\*.statistics.total_useragents_on_ip | numeric | | 11 |
 action_result.data.\*.statistics.total_websites_on_ip_before | string | | 635 |
 action_result.data.\*.statistics.total_websites_on_ip_now | string | | 343 |
-action_result.data.\*.status | string | | ok |
 action_result.data.\*.useragents_on_ip.\*.browser | string | | Firefox 48 |
 action_result.data.\*.useragents_on_ip.\*.browserIcon | string | `url` | https://myip.ms/images/browsers/6/2669.png |
 action_result.data.\*.useragents_on_ip.\*.latest_site_visit_date | string | | 10 Dec 2017 |
@@ -210,8 +214,12 @@ action_result.data.\*.websites_on_ip_now.\*.rank | string | | 57227 |
 action_result.data.\*.websites_on_ip_now.\*.text | string | | 9,130 visitors per day |
 action_result.data.\*.websites_on_ip_now.\*.visitors | string | | 9130 |
 action_result.data.\*.websites_on_ip_now.\*.website | string | | www.myp2pch.net |
+action_result.data.\*.error_desc | string | | |
+action_result.data.\*.crawlerbot_use_ip | string | | yes |
+action_result.data.\*.ip_address | string | `ip` `ipv6` | 8.8.8.8 |
+action_result.data.\*.query | string | `ip` `ipv6` | 8.8.8.8 |
+action_result.data.\*.status | string | | ok |
 action_result.summary.found | boolean | | True False |
-action_result.message | string | | Found: True |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
