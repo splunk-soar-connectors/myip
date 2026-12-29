@@ -82,7 +82,12 @@ class MyipConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -108,7 +113,12 @@ class MyipConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
@@ -127,7 +137,9 @@ class MyipConnector(BaseConnector):
         if hasattr(action_result, "add_debug_data"):
             action_result.add_debug_data({"r_status_code": r.status_code})
             action_result.add_debug_data({"r_text": self._redact_sensitive_data(r.text)})
-            action_result.add_debug_data({"r_headers": self._redact_sensitive_data(dict(r.headers))})
+            action_result.add_debug_data(
+                {"r_headers": self._redact_sensitive_data(dict(r.headers))}
+            )
 
         # Process each 'Content-Type' of response separately
 
@@ -184,11 +196,17 @@ class MyipConnector(BaseConnector):
         time_stamp = datetime.utcnow().strftime("%Y-%m-%d_%H:%M:%S")
 
         # Create a URL, this will be used to create the signature
-        url_part_1 = "{}/{}/api_id/{}/api_key/{}".format(self._base_url, query_object, config["api_id"], config["api_key"])
+        url_part_1 = "{}/{}/api_id/{}/api_key/{}".format(
+            self._base_url, query_object, config["api_id"], config["api_key"]
+        )
         url_part_2 = f"timestamp/{time_stamp}"
         url_for_signature = f"{url_part_1}/{url_part_2}"
 
-        signature = md5.new(url_for_signature).hexdigest() if self._python_version < 3 else hashlib.md5(url_for_signature.encode()).hexdigest()
+        signature = (
+            md5.new(url_for_signature).hexdigest()
+            if self._python_version < 3
+            else hashlib.md5(url_for_signature.encode()).hexdigest()
+        )
 
         url = f"{url_part_1}/signature/{signature}/{url_part_2}"
 
@@ -196,7 +214,12 @@ class MyipConnector(BaseConnector):
             r = requests.get(url)
         except Exception as e:
             error_detail = self._redact_sensitive_data(str(e))
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {error_detail}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {error_detail}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -261,7 +284,9 @@ class MyipConnector(BaseConnector):
 
         # Validation for checking valid IP or not (IPV4 as well as IPV6)
         if not self._is_ip(ip):
-            return action_result.set_status(phantom.APP_ERROR, "Please provide a valid IPV4 or IPV6 address")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide a valid IPV4 or IPV6 address"
+            )
 
         # make rest call
         ret_val, response = self._make_rest_call(ip, action_result)
@@ -308,7 +333,10 @@ class MyipConnector(BaseConnector):
         try:
             self._python_version = int(sys.version_info[0])
         except:
-            return self.set_status(phantom.APP_ERROR, "Error occurred while getting the Phantom server's Python major version.")
+            return self.set_status(
+                phantom.APP_ERROR,
+                "Error occurred while getting the Phantom server's Python major version.",
+            )
 
         return phantom.APP_SUCCESS
 
@@ -359,7 +387,12 @@ if __name__ == "__main__":
             headers["Referer"] = BaseConnector._get_phantom_base_url() + "login"
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(BaseConnector._get_phantom_base_url() + "login", verify=False, data=data, headers=headers)
+            r2 = requests.post(
+                BaseConnector._get_phantom_base_url() + "login",
+                verify=False,
+                data=data,
+                headers=headers,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platfrom. Error: " + str(e))
