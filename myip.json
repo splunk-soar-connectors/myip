@@ -14,12 +14,12 @@
     "utctime_updated": "2026-07-21T05:02:34.197566Z",
     "package_name": "phantom_myip",
     "main_module": "myip_connector.py",
-    "min_phantom_version": "4.9.39220",
+    "min_phantom_version": "7.0.0",
     "fips_compliant": false,
     "latest_tested_versions": [
         "Myip.ms Cloud, 2021 on 01/28/2021"
     ],
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "app_wizard_version": "1.0.0",
     "configuration": {
         "base_url": {
@@ -1194,9 +1194,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }
