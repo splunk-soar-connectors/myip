@@ -1,4 +1,4 @@
-# File: myip_connector.py
+# This source file is myip_connector.py.
 #
 # Copyright (c) 2018-2026 Splunk Inc.
 #
@@ -20,7 +20,6 @@ import json
 import phantom.app as phantom
 
 # Usage of the consts file is recommended
-# from myip_consts import *
 import requests
 from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
