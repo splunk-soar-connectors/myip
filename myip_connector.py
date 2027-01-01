@@ -98,7 +98,7 @@ class MyipConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         message = f"Status Code: {status_code}. Data from server:\n{self._redact_sensitive_data(error_text)}\n"
@@ -182,7 +182,7 @@ class MyipConnector(BaseConnector):
                 ipaddress.ip_address(unicode(ip_address_input))
             except NameError:
                 ipaddress.ip_address(str(ip_address_input))
-        except:
+        except BaseException:
             return False
 
         return True
@@ -331,7 +331,7 @@ class MyipConnector(BaseConnector):
 
         try:
             self._python_version = int(sys.version_info[0])
-        except:
+        except BaseException:
             return self.set_status(
                 phantom.APP_ERROR,
                 "Error occurred while getting the Phantom server's Python major version.",
